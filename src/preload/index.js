@@ -16,6 +16,10 @@ contextBridge.exposeInMainWorld('api', {
   query: {
     execute: (params) => ipcRenderer.invoke('query:execute', params)
   },
+  files: {
+    open: ()       => ipcRenderer.invoke('file:open'),
+    save: (params) => ipcRenderer.invoke('file:save', params)
+  },
   backup: {
     getTables:      (params)  => ipcRenderer.invoke('backup:getTables', params),
     start:          (options) => ipcRenderer.invoke('backup:start', options),

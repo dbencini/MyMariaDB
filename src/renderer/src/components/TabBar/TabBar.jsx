@@ -41,7 +41,9 @@ export default function TabBar() {
               onClick={e => e.stopPropagation()}
             />
           ) : (
-            <span className="tab-title">{tab.title}</span>
+            <span className="tab-title">
+              {tab.title}{tab.dirty ? ' ●' : ''}
+            </span>
           )}
           {tab.running && <span className="tab-running">●</span>}
           <button

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useTabStore } from './stores/useTabStore'
 import { useConnectionStore } from './stores/useConnectionStore'
 import TitleBar from './components/TitleBar/TitleBar'
@@ -9,8 +10,17 @@ import StatusBar from './components/StatusBar/StatusBar'
 import BackupWizard from './components/BackupWizard/BackupWizard'
 
 export default function App() {
-  const { tabs, activeTabId } = useTabStore()
+  const { tabs, activeTabId, saveTab, openFile } = useTabStore()
   const { connections } = useConnectionStore()
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.ctrlKey && e.key === 's') { e.preventDefault(); saveTab() }
+      if (e.ctrlKey && e.key === 'o') { e.preventDefault(); openFile() }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [saveTab, openFile])
 
   const activeTab = tabs.find(t => t.id === activeTabId)
   const activeConn = connections.find(c => c.id === activeTab?.connectionId)

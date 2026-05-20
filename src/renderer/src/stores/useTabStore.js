@@ -15,6 +15,8 @@ function newTab(overrides = {}) {
     running: false,
     limitRows: true,
     serverVersion: null,
+    filePath: null,
+    dirty: false,
     ...overrides
   }
 }
@@ -42,8 +44,38 @@ export const useTabStore = create((set, get) => ({
   setActiveTab: (id) => set({ activeTabId: id }),
 
   updateTabSql: (id, sql) => set(s => ({
-    tabs: s.tabs.map(t => t.id === id ? { ...t, sql } : t)
+    tabs: s.tabs.map(t => t.id === id
+      ? { ...t, sql, dirty: t.filePath != null }
+      : t)
   })),
+
+  saveTab: async () => {
+    const { tabs, activeTabId } = get()
+    const tab = tabs.find(t => t.id === activeTabId)
+    if (!tab || tab.type === 'tableInfo') return
+    const saved = await window.api.files.save({ filePath: tab.filePath ?? null, content: tab.sql })
+    if (!saved) return
+    const title = saved.replace(/.*[\\/]/, '')
+    set(s => ({ tabs: s.tabs.map(t => t.id === activeTabId ? { ...t, filePath: saved, title, dirty: false } : t) }))
+  },
+
+  saveTabAs: async () => {
+    const { tabs, activeTabId } = get()
+    const tab = tabs.find(t => t.id === activeTabId)
+    if (!tab || tab.type === 'tableInfo') return
+    const saved = await window.api.files.save({ filePath: null, content: tab.sql })
+    if (!saved) return
+    const title = saved.replace(/.*[\\/]/, '')
+    set(s => ({ tabs: s.tabs.map(t => t.id === activeTabId ? { ...t, filePath: saved, title, dirty: false } : t) }))
+  },
+
+  openFile: async () => {
+    const result = await window.api.files.open()
+    if (!result) return
+    const { filePath, content } = result
+    const title = filePath.replace(/.*[\\/]/, '')
+    get().addTab({ sql: content, filePath, title, dirty: false })
+  },
 
   updateTabTitle: (id, title) => set(s => ({
     tabs: s.tabs.map(t => t.id === id ? { ...t, title } : t)

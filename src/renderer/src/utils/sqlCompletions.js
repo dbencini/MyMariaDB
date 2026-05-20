@@ -30,6 +30,11 @@ export function clearColumnCache(connectionId, database) {
   }
 }
 
+export function clearAllCaches() {
+  _tableCache.clear()
+  _columnCache.clear()
+}
+
 async function fetchTables(connectionId, database) {
   const key = `${connectionId}:${database}`
   if (_tableCache.has(key)) return _tableCache.get(key)
