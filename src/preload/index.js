@@ -9,8 +9,9 @@ contextBridge.exposeInMainWorld('api', {
     delete: (id)       => ipcRenderer.invoke('connections:delete', id)
   },
   schema: {
-    listDatabases: (connectionId)            => ipcRenderer.invoke('schema:listDatabases', connectionId),
-    listObjects:   (connectionId, database)  => ipcRenderer.invoke('schema:listObjects', connectionId, database)
+    listDatabases:  (connectionId)                       => ipcRenderer.invoke('schema:listDatabases', connectionId),
+    listObjects:    (connectionId, database)             => ipcRenderer.invoke('schema:listObjects', connectionId, database),
+    describeTable:  (connectionId, database, tableName)  => ipcRenderer.invoke('schema:describeTable', connectionId, database, tableName)
   },
   query: {
     execute: (params) => ipcRenderer.invoke('query:execute', params)

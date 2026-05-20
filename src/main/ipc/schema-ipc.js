@@ -49,4 +49,46 @@ export function registerSchemaIpc() {
       return [...tables, ...procs, ...triggers]
     }
   })
+
+  ipcMain.handle('schema:describeTable', async (_, connectionId, database, tableName) => {
+    const stored = getStoredConnection(connectionId)
+    const conn = await getActiveConnection(stored)
+
+    if (stored.type === 'mssql') {
+      const result = await conn.request()
+        .input('db', database)
+        .input('tbl', tableName)
+        .query(`
+          SELECT
+            COLUMN_NAME       AS field,
+            DATA_TYPE +
+              CASE WHEN CHARACTER_MAXIMUM_LENGTH IS NOT NULL
+                   THEN '(' + CAST(CHARACTER_MAXIMUM_LENGTH AS VARCHAR) + ')'
+                   ELSE '' END AS type,
+            IS_NULLABLE       AS nullable,
+            COLUMN_DEFAULT    AS [default],
+            ''                AS [key],
+            ''                AS extra
+          FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_CATALOG = @db AND TABLE_NAME = @tbl
+          ORDER BY ORDINAL_POSITION
+        `)
+      return result.recordset
+    } else {
+      const [rows] = await conn.query(
+        `SELECT
+          COLUMN_NAME  AS field,
+          COLUMN_TYPE  AS type,
+          IS_NULLABLE  AS nullable,
+          COLUMN_KEY   AS \`key\`,
+          COLUMN_DEFAULT AS \`default\`,
+          EXTRA        AS extra
+         FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?
+         ORDER BY ORDINAL_POSITION`,
+        [database, tableName]
+      )
+      return rows
+    }
+  })
 }

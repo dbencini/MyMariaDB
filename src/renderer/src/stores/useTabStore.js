@@ -79,5 +79,40 @@ export const useTabStore = create((set, get) => ({
     const id = get().addTab(overrides)
     await get().runTab(id)
     return id
+  },
+
+  addTableInfoTab: async ({ connectionId, database, tableName }) => {
+    // Reuse existing tab for the same table
+    const existing = get().tabs.find(
+      t => t.type === 'tableInfo' && t.connectionId === connectionId &&
+           t.database === database && t.tableName === tableName
+    )
+    if (existing) {
+      set({ activeTabId: existing.id })
+      return existing.id
+    }
+    const id = get().addTab({
+      type: 'tableInfo',
+      title: `⊞ ${tableName}`,
+      connectionId,
+      database,
+      tableName,
+      columns: null,
+      columnsError: null,
+      columnsLoading: true
+    })
+    try {
+      const columns = await window.api.schema.describeTable(connectionId, database, tableName)
+      set(s => ({
+        tabs: s.tabs.map(t => t.id === id ? { ...t, columns, columnsLoading: false } : t)
+      }))
+    } catch (err) {
+      set(s => ({
+        tabs: s.tabs.map(t => t.id === id
+          ? { ...t, columnsLoading: false, columnsError: err?.message ?? String(err) }
+          : t)
+      }))
+    }
+    return id
   }
 }))

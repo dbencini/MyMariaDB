@@ -1,0 +1,152 @@
+.tableinfo-tab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.tableinfo-context-bar {
+  padding: 3px 10px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+}
+
+.tableinfo-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 16px 8px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.tableinfo-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tableinfo-count {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.tableinfo-loading,
+.tableinfo-error {
+  padding: 24px 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.tableinfo-error {
+  color: var(--text-error);
+  font-family: var(--font-mono);
+}
+
+.tableinfo-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 8px 16px 16px;
+}
+
+.tableinfo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.tableinfo-table th {
+  text-align: left;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  background: var(--bg-base);
+}
+
+.tableinfo-table td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.tableinfo-table tbody tr:hover td {
+  background: var(--bg-hover);
+}
+
+.tableinfo-idx {
+  color: var(--text-secondary) !important;
+  font-size: 11px !important;
+  min-width: 28px;
+}
+
+.tableinfo-field {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text-primary) !important;
+}
+
+.tableinfo-type {
+  font-family: var(--font-mono);
+  color: var(--text-type) !important;
+}
+
+.nullable-yes {
+  color: var(--text-secondary);
+}
+
+.nullable-no {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.key-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.key-pri {
+  background: rgba(255, 215, 0, 0.15);
+  color: #d7ba7d;
+}
+
+.key-uni {
+  background: rgba(86, 156, 214, 0.15);
+  color: #569cd6;
+}
+
+.key-mul {
+  background: rgba(78, 201, 176, 0.12);
+  color: #4ec9b0;
+}
+
+.tableinfo-default {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.null-value {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.tableinfo-extra {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}

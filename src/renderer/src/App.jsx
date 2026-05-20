@@ -4,6 +4,7 @@ import TitleBar from './components/TitleBar/TitleBar'
 import Sidebar from './components/Sidebar/Sidebar'
 import TabBar from './components/TabBar/TabBar'
 import QueryTab from './components/QueryTab/QueryTab'
+import TableInfoTab from './components/TableInfoTab/TableInfoTab'
 import StatusBar from './components/StatusBar/StatusBar'
 import BackupWizard from './components/BackupWizard/BackupWizard'
 
@@ -44,7 +45,9 @@ export default function App() {
       }}>
         <TabBar />
         {activeTab
-          ? <QueryTab key={activeTabId} tabId={activeTabId} />
+          ? activeTab.type === 'tableInfo'
+            ? <TableInfoTab key={activeTabId} tabId={activeTabId} />
+            : <QueryTab key={activeTabId} tabId={activeTabId} />
           : (
             <div style={{
               flex: 1,

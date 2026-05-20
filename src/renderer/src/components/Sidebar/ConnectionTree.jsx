@@ -123,7 +123,7 @@ function ConnectionStatusModal({ connection, status, error, onDismiss, onEdit })
 function ObjectGroup({ label, items, connectionId, database, connectionType }) {
   const [open, setOpen] = useState(false)
   const [menu, setMenu] = useState(null)
-  const { addAndRunTab, addTab } = useTabStore()
+  const { addAndRunTab, addTab, addTableInfoTab } = useTabStore()
   const isTable = label === 'Tables'
 
   const handleContextMenu = (e, item) => {
@@ -146,6 +146,10 @@ function ObjectGroup({ label, items, connectionId, database, connectionType }) {
     setMenu(null)
   }
 
+  const handleTableClick = (item) => {
+    addTableInfoTab({ connectionId, database, tableName: item.name })
+  }
+
   return (
     <div>
       <div className="tree-item" style={{ paddingLeft: 36 }} onClick={() => setOpen(o => !o)}>
@@ -159,8 +163,9 @@ function ObjectGroup({ label, items, connectionId, database, connectionType }) {
             <div
               key={item.name}
               className="tree-item"
-              style={{ paddingLeft: 48, color: 'var(--text-secondary)' }}
+              style={{ paddingLeft: 48, color: 'var(--text-secondary)', cursor: isTable ? 'pointer' : 'default' }}
               onContextMenu={e => handleContextMenu(e, item)}
+              onClick={isTable ? () => handleTableClick(item) : undefined}
             >
               {item.name}
               {isTable && (
@@ -191,16 +196,25 @@ function DatabaseNode({ connectionId, dbName, connectionType }) {
   const [objects, setObjects] = useState(null)
   const [loading, setLoading] = useState(false)
 
+  const fetchObjects = async () => {
+    setLoading(true)
+    try {
+      const list = await window.api.schema.listObjects(connectionId, dbName)
+      setObjects(list)
+    } catch { setObjects([]) }
+    finally { setLoading(false) }
+  }
+
   const handleToggle = async () => {
     if (!open && objects === null) {
-      setLoading(true)
-      try {
-        const list = await window.api.schema.listObjects(connectionId, dbName)
-        setObjects(list)
-      } catch { setObjects([]) }
-      finally { setLoading(false) }
+      await fetchObjects()
     }
     setOpen(o => !o)
+  }
+
+  const handleRefresh = async (e) => {
+    e.stopPropagation()
+    await fetchObjects()
   }
 
   const groups = objects ? groupObjects(objects) : {}
@@ -211,6 +225,11 @@ function DatabaseNode({ connectionId, dbName, connectionType }) {
         <span className="arrow">{open ? '▼' : '▶'}</span>
         <span style={{ color: 'var(--text-accent)' }}>{dbName}</span>
         {loading && <span style={{ color: 'var(--text-secondary)', fontSize: 10 }}> loading…</span>}
+        <button
+          className="preview-btn"
+          title="Refresh database"
+          onClick={handleRefresh}
+        >↻</button>
       </div>
       {open && objects !== null && (
         <div className="tree-children">
