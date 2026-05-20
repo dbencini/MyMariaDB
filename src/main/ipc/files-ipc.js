@@ -1,5 +1,6 @@
 import { ipcMain, dialog } from 'electron'
 import { readFile, writeFile } from 'fs/promises'
+import { existsSync } from 'fs'
 
 export function registerFilesIpc() {
   ipcMain.handle('file:open', async () => {
@@ -12,6 +13,12 @@ export function registerFilesIpc() {
     })
     if (canceled || !filePaths.length) return null
     const filePath = filePaths[0]
+    const content = await readFile(filePath, 'utf-8')
+    return { filePath, content }
+  })
+
+  ipcMain.handle('file:openPath', async (_, filePath) => {
+    if (!filePath || !existsSync(filePath)) return null
     const content = await readFile(filePath, 'utf-8')
     return { filePath, content }
   })

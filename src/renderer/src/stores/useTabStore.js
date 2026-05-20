@@ -2,6 +2,16 @@ import { create } from 'zustand'
 
 let _counter = 0
 
+const RECENT_KEY = 'mymariadb_recent_files'
+
+function loadRecentFiles() {
+  try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]') } catch { return [] }
+}
+
+function persistRecentFiles(list) {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)) } catch { /* ignore */ }
+}
+
 function newTab(overrides = {}) {
   _counter++
   const id = window.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)
@@ -24,6 +34,16 @@ function newTab(overrides = {}) {
 export const useTabStore = create((set, get) => ({
   tabs: [],
   activeTabId: null,
+  recentFiles: loadRecentFiles(),
+
+  _addRecentFile: (filePath) => {
+    if (!filePath) return
+    set(s => {
+      const list = [filePath, ...s.recentFiles.filter(f => f !== filePath)].slice(0, 8)
+      persistRecentFiles(list)
+      return { recentFiles: list }
+    })
+  },
 
   addTab: (overrides = {}) => {
     const tab = newTab(overrides)
@@ -56,6 +76,7 @@ export const useTabStore = create((set, get) => ({
     const saved = await window.api.files.save({ filePath: tab.filePath ?? null, content: tab.sql })
     if (!saved) return
     const title = saved.replace(/.*[\\/]/, '')
+    get()._addRecentFile(saved)
     set(s => ({ tabs: s.tabs.map(t => t.id === activeTabId ? { ...t, filePath: saved, title, dirty: false } : t) }))
   },
 
@@ -66,6 +87,7 @@ export const useTabStore = create((set, get) => ({
     const saved = await window.api.files.save({ filePath: null, content: tab.sql })
     if (!saved) return
     const title = saved.replace(/.*[\\/]/, '')
+    get()._addRecentFile(saved)
     set(s => ({ tabs: s.tabs.map(t => t.id === activeTabId ? { ...t, filePath: saved, title, dirty: false } : t) }))
   },
 
@@ -74,12 +96,36 @@ export const useTabStore = create((set, get) => ({
     if (!result) return
     const { filePath, content } = result
     const title = filePath.replace(/.*[\\/]/, '')
-    get().addTab({ sql: content, filePath, title, dirty: false })
+    get()._addRecentFile(filePath)
+    const active = get().tabs.find(t => t.id === get().activeTabId)
+    get().addTab({ sql: content, filePath, title, dirty: false,
+      connectionId: active?.connectionId ?? null,
+      database: active?.database ?? null })
+  },
+
+  openRecentFile: async (filePath) => {
+    const result = await window.api.files.openPath(filePath)
+    if (!result) return
+    const { content } = result
+    const title = filePath.replace(/.*[\/]/, '')
+    get()._addRecentFile(filePath)
+    const active = get().tabs.find(t => t.id === get().activeTabId)
+    get().addTab({ sql: content, filePath, title, dirty: false,
+      connectionId: active?.connectionId ?? null,
+      database: active?.database ?? null })
   },
 
   updateTabTitle: (id, title) => set(s => ({
     tabs: s.tabs.map(t => t.id === id ? { ...t, title } : t)
   })),
+
+  assignConnection: (connectionId, database) => {
+    const { activeTabId } = get()
+    if (!activeTabId) return
+    set(s => ({
+      tabs: s.tabs.map(t => t.id === activeTabId ? { ...t, connectionId, database } : t)
+    }))
+  },
 
   toggleTabLimit: (id) => set(s => ({
     tabs: s.tabs.map(t => t.id === id ? { ...t, limitRows: !t.limitRows } : t)

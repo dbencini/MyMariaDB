@@ -2,11 +2,12 @@ import { contextBridge, ipcRenderer } from 'electron'
 
 contextBridge.exposeInMainWorld('api', {
   connections: {
-    list:   ()         => ipcRenderer.invoke('connections:list'),
-    get:    (id)       => ipcRenderer.invoke('connections:get', id),
-    create: (data)     => ipcRenderer.invoke('connections:create', data),
-    update: (id, data) => ipcRenderer.invoke('connections:update', id, data),
-    delete: (id)       => ipcRenderer.invoke('connections:delete', id)
+    list:      ()         => ipcRenderer.invoke('connections:list'),
+    get:       (id)       => ipcRenderer.invoke('connections:get', id),
+    create:    (data)     => ipcRenderer.invoke('connections:create', data),
+    update:    (id, data) => ipcRenderer.invoke('connections:update', id, data),
+    delete:    (id)       => ipcRenderer.invoke('connections:delete', id),
+    reconnect: (id)       => ipcRenderer.invoke('connections:reconnect', id)
   },
   schema: {
     listDatabases:  (connectionId)                       => ipcRenderer.invoke('schema:listDatabases', connectionId),
@@ -17,8 +18,9 @@ contextBridge.exposeInMainWorld('api', {
     execute: (params) => ipcRenderer.invoke('query:execute', params)
   },
   files: {
-    open: ()       => ipcRenderer.invoke('file:open'),
-    save: (params) => ipcRenderer.invoke('file:save', params)
+    open:     ()         => ipcRenderer.invoke('file:open'),
+    openPath: (filePath) => ipcRenderer.invoke('file:openPath', filePath),
+    save:     (params)   => ipcRenderer.invoke('file:save', params)
   },
   backup: {
     getTables:      (params)  => ipcRenderer.invoke('backup:getTables', params),

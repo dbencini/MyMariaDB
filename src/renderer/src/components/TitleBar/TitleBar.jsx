@@ -39,6 +39,7 @@ function AppMenu({ label, items }) {
                 <div
                   key={i}
                   onClick={() => { item.action(); setOpen(false) }}
+                  title={item.title || ''}
                   style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                     padding: '5px 14px', cursor: 'pointer', color: 'var(--text-primary)' }}
                   onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
@@ -61,10 +62,19 @@ function AppMenu({ label, items }) {
 
 export default function TitleBar() {
   const [showDialog, setShowDialog] = useState(false)
-  const { saveTab, saveTabAs, openFile } = useTabStore()
+  const { saveTab, saveTabAs, openFile, openRecentFile, recentFiles } = useTabStore()
+
+  const recentItems = recentFiles.length > 0
+    ? ['sep', ...recentFiles.map((fp, i) => ({
+        label: `${i + 1}  ${fp.replace(/.*[\\/]/, '')}`,
+        title: fp,
+        action: () => openRecentFile(fp)
+      }))]
+    : []
 
   const fileItems = [
     { label: 'Open…',    shortcut: 'Ctrl+O', action: openFile },
+    ...recentItems,
     'sep',
     { label: 'Save',     shortcut: 'Ctrl+S', action: saveTab },
     { label: 'Save As…',                     action: saveTabAs }

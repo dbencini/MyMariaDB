@@ -195,6 +195,7 @@ function DatabaseNode({ connectionId, dbName, connectionType }) {
   const [open, setOpen] = useState(false)
   const [objects, setObjects] = useState(null)
   const [loading, setLoading] = useState(false)
+  const { assignConnection } = useTabStore()
 
   const fetchObjects = async () => {
     setLoading(true)
@@ -230,6 +231,11 @@ function DatabaseNode({ connectionId, dbName, connectionType }) {
           title="Refresh database"
           onClick={handleRefresh}
         >↻</button>
+        <button
+          className="preview-btn"
+          title="Use in active tab"
+          onClick={e => { e.stopPropagation(); assignConnection(connectionId, dbName) }}
+        >▷</button>
       </div>
       {open && objects !== null && (
         <div className="tree-children">

@@ -66,6 +66,22 @@
 }
 .tab-close:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
 
+.tab-reconnect {
+  background: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  padding: 0;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.tab-reconnect:hover { background: rgba(255,255,255,0.1); color: var(--accent); }
+
 .tab-rename-input {
   flex: 1;
   font-size: 12px;

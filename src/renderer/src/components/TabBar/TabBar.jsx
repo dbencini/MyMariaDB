@@ -2,6 +2,11 @@ import { useState } from 'react'
 import { useTabStore } from '../../stores/useTabStore'
 import './TabBar.css'
 
+async function reconnectTab(connectionId) {
+  if (!connectionId) return
+  await window.api.connections.reconnect(connectionId)
+}
+
 export default function TabBar() {
   const { tabs, activeTabId, setActiveTab, closeTab, addTab, updateTabTitle } = useTabStore()
   const [editingId, setEditingId] = useState(null)
@@ -46,6 +51,13 @@ export default function TabBar() {
             </span>
           )}
           {tab.running && <span className="tab-running">●</span>}
+          {tab.connectionId && (
+            <button
+              className="tab-reconnect"
+              title="Reconnect"
+              onClick={e => { e.stopPropagation(); reconnectTab(tab.connectionId) }}
+            >⟳</button>
+          )}
           <button
             className="tab-close"
             onClick={e => { e.stopPropagation(); closeTab(tab.id) }}
