@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello World</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(
+        to bottom,
+        #1a0533 0%,
+        #4a1060 10%,
+        #8b2252 22%,
+        #c0392b 36%,
+        #e8603a 50%,
+        #f4994a 63%,
+        #f7c56a 75%,
+        #fde89a 88%,
+        #fff4c2 100%
+      );
+      font-family: Georgia, 'Times New Roman', serif;
+      overflow: hidden;
+    }
+
+    /* Sun glow on the horizon */
+    body::before {
+      content: '';
+      position: fixed;
+      bottom: -80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff4a0 0%, #ffcc44 30%, #ff8800 60%, transparent 75%);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    h1 {
+      font-size: clamp(3rem, 12vw, 8rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-align: center;
+      color: #fff4c2;
+      text-shadow:
+        0 0 40px #ff8c00,
+        0 0 80px #ff4500,
+        0 2px 4px rgba(0, 0, 0, 0.6);
+      animation: glow 4s ease-in-out infinite alternate;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes glow {
+      from {
+        text-shadow:
+          0 0 30px #ff8c00,
+          0 0 60px #ff4500,
+          0 2px 4px rgba(0, 0, 0, 0.6);
+      }
+      to {
+        text-shadow:
+          0 0 60px #ffbb33,
+          0 0 120px #ff6600,
+          0 0 160px #cc2200,
+          0 2px 4px rgba(0, 0, 0, 0.6);
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Hello World</h1>
+</body>
+</html>
